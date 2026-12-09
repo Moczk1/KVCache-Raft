@@ -148,76 +148,8 @@ void raft::electionTimeOutTicker()
 		// while (m_state == leader)
 		while (m_state.load() == leader)
 		{
-			// usleep(__useconds_t useconds)
 			std::this_thread::sleep_for(std::chrono::milliseconds(HEARTBEATTIMEOUT));
 		}
-		// std::chrono::duration<signed long int, std::milli>
-		// suitableSleepTime{}; std::chrono::system_clock::time_point
-		// wakeTime{};
-
-		/**
-
-		        // 上锁防止调度. 计算时间
-		        {
-		            std::unique_lock<std::mutex> lock(m_mtx);
-		            wakeTime = now();
-		            suitableSleepTime = []()
-		                -> auto
-		            {
-		                std::random_device rd;
-		                std::mt19937 rng(rd());
-		                std::uniform_int_distribution<int> dist(
-		                    MIN_ELECTION_INTERVAL, MAX_ELECTION_INTERVAL);
-		                return std::chrono::milliseconds(dist(rng));
-		            }() +
-		                       std::chrono::duration_cast<std::chrono::milliseconds>(
-		                           m_lastElectionTime - wakeTime);
-		        } // 解锁
-
-		        // 判断距离下次 election 的时间长度； 大于1个单位则
-		        // sleep，否则继续执行
-		        if (std::chrono::duration<double, std::milli>(suitableSleepTime)
-		                .count() > 1)
-		        {
-		            auto start = std::chrono::steady_clock::now();
-		            std::this_thread::sleep_for(
-		                std::chrono::milliseconds(suitableSleepTime));
-
-		            auto end = std::chrono::steady_clock::now();
-
-		            auto duration =
-		                std::chrono::duration_cast<std::chrono::milliseconds>(
-		                    end - start);
-		            // 使用ANSI控制序列将输出颜色修改为紫色
-
-		            if (this->Debug)
-		            {
-		                std::cout
-		                    << "\033[1;35m
-		   electionTimeOutTicker();函数设置睡眠时间为: "
-		                    <<
-		   std::chrono::duration_cast<std::chrono::milliseconds>(
-		                           suitableSleepTime)
-		                           .count()
-		                    << " 毫秒\033[0m" << std::endl;
-		                std::cout
-		                    << "\033[1;35m
-		   electionTimeOutTicker();函数实际睡眠时间为: "
-		                    << duration.count() << " 毫秒\033[0m" << std::endl;
-		            }
-		        }
-
-		        if (std::chrono::duration_cast<std::chrono::milliseconds>(
-		                m_lastElectionTime - wakeTime)
-		                .count() > 0)
-		        {
-		            continue;
-		        }
-		        doElection();
-
-
-		*/
-
 		std::chrono::system_clock::time_point wakeTime = now();
 		std::chrono::duration<signed long int, std::milli> suitableSleepTime{};
 		suitableSleepTime = []() -> auto
@@ -1320,7 +1252,7 @@ void raft::AppendEntries(const ::raftRpcProctoc::AppendEntriesArgs *request,
 		response->set_success(true);
 		response->set_updatenextindex(-100);
 		auto end = std::chrono::steady_clock::now();
-		std::print("append entries spend time:{}\n", end - start);
+		// std::print("append entries spend time:{}\n", end - start);
 		return;
 	}
 	else

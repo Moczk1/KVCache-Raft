@@ -1,7 +1,11 @@
 #include "rpc/rpcprovider.h"
 #include "common/Constant.h"
 #include "rpcheader.pb.h"
-#include <arpa/inet.h>
+#include "Timestamp.h"
+#include "Buffer.h"
+#include "InetAddress.h"
+#include "TcpServer.h"
+
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -12,12 +16,6 @@
 #include <google/protobuf/message.h>
 #include <google/protobuf/stubs/callback.h>
 #include <memory>
-#include <muduo/base/Timestamp.h>
-#include <muduo/net/Buffer.h>
-#include <muduo/net/InetAddress.h>
-#include <muduo/net/TcpServer.h>
-#include <netdb.h>
-#include <netinet/in.h>
 #include <print>
 #include <string>
 #include <sys/types.h>
@@ -31,7 +29,7 @@ void RpcProvider::NotifyService(google::protobuf::Service *service)
 	// service 指针获取 service 的服务器描述符
 	const google::protobuf::ServiceDescriptor *service_discrp = service->GetDescriptor();
 	// 获取 service 的名字
-	std::string service_name = service_discrp->name();
+	std::string_view service_name = service_discrp->name();
 	int method_count = service_discrp->method_count();
 	if (DEBUG)
 	{
@@ -41,31 +39,17 @@ void RpcProvider::NotifyService(google::protobuf::Service *service)
 	for (int i = 0; i < method_count; i++)
 	{
 		const google::protobuf::MethodDescriptor *method_dscrp = service_discrp->method(i);
-		std::string method_name = method_dscrp->name();
-		service_info.m_methodMap.insert({method_name, method_dscrp});
+		std::string_view method_name = method_dscrp->name();
+		service_info.m_methodMap.emplace(method_name, method_dscrp);
 	}
 	service_info.m_service = service;
-	m_serviceMap.insert({service_name, service_info});
+	m_serviceMap.emplace(service_name, service_info);
 }
 
 // 启动 rpc 服务， 开始提供 rpc 远程网络调用服务
 void RpcProvider::Run(int nodeIndex, short port)
 {
-
-
-	char *ipC;
-	char hname[128];
-	::memset(hname, 0, sizeof hname);
-	struct hostent *hent;
-
-	gethostname(hname, sizeof hname);
-	hent = gethostbyname(hname);
-	for (int i = 0; hent->h_addr_list[i]; i++)
-	{
-		ipC = inet_ntoa(*(struct in_addr *)(hent->h_addr_list[i]));
-	}
-
-	std::string ip = std::string(ipC);
+	const std::string ip = "127.0.0.1";
 
 	std::string node = "node" + std::to_string(nodeIndex);
 	std::ofstream os;
@@ -81,8 +65,8 @@ void RpcProvider::Run(int nodeIndex, short port)
 	os << node + "port=" + std::to_string(port) << std::endl;
 	os.close();
 
-	muduo::net::InetAddress address(ip, port);
-	m_muduo_server = std::make_shared<muduo::net::TcpServer>(&m_eventLoop, address, "RpcProvider");
+	InetAddress address(port, ip);
+	m_muduo_server = std::make_shared<TcpServer>(&m_eventLoop, address, "RpcProvider");
 
 	m_muduo_server->setConnectionCallback(
 	    std::bind(&RpcProvider::OnConnection, this, std::placeholders::_1));
@@ -103,7 +87,7 @@ void RpcProvider::Run(int nodeIndex, short port)
 	m_eventLoop.loop();
 }
 
-void RpcProvider::OnConnection(const muduo::net::TcpConnectionPtr &conn)
+void RpcProvider::OnConnection(const TcpConnectionPtr &conn)
 {
 	// 如果是新连接就什么都不干，即正常的接收连接即可
 	if (!conn->connected())
@@ -111,24 +95,13 @@ void RpcProvider::OnConnection(const muduo::net::TcpConnectionPtr &conn)
 		// 和rpc client的连接断开了
 		conn->shutdown();
 	}
+	std::print("********新链接！******************\n");
+	std::print("conn.ip = {}, port = {}\n", conn->peerAddress().toIp(), conn->peerAddress().toPort());
 }
 
 void RpcProvider::OnMessage(
-    const muduo::net::TcpConnectionPtr &conn, muduo::net::Buffer *buffer, muduo::Timestamp)
+    const TcpConnectionPtr &conn, Buffer *buffer, Timestamp)
 {
-
-	// std::string recv_buf = buffer->retrieveAllAsString();
-
-	// google::protobuf::io::ArrayInputStream array_input(recv_buf.data(), recv_buf.size());
-	// google::protobuf::io::CodedInputStream coded_input(&array_input);
-
-	// uint32_t header_size{};
-	// coded_input.ReadVarint32(&header_size);
-
-	// std::string rpc_req_frame_str{};
-	// coded_input.ReadString(&rpc_req_frame_str, header_size);
-
-
 
 	while (true)
 	{
@@ -225,7 +198,7 @@ void RpcProvider::OnMessage(
 
 
 		google::protobuf::Closure *done = google::protobuf::NewCallback<RpcProvider,
-		    ::muduo::net::TcpConnectionPtr, const std::shared_ptr<RpcCallContext>>(
+		    ::TcpConnectionPtr, const std::shared_ptr<RpcCallContext>>(
 		    this, &RpcProvider::SendRpcResponse, conn, ctx_p);
 
 		auto task = [serv = service, method, ctx_p, done]()
@@ -241,7 +214,7 @@ void RpcProvider::OnMessage(
 // Closure 回调
 // 用于序列化 rpc 的响应结果和消息发送
 void RpcProvider::SendRpcResponse(
-     muduo::net::TcpConnectionPtr conn, const std::shared_ptr<RpcCallContext> ctx)
+    TcpConnectionPtr conn, const std::shared_ptr<RpcCallContext> ctx)
 {
 	std::string responsePayload;
 
@@ -275,12 +248,15 @@ void RpcProvider::SendRpcResponse(
 		coded.WriteVarint32(static_cast<uint32_t>(frameBody.size()));
 		coded.WriteString(frameBody);
 	}
-	conn->send(wireFrame);
+	auto loop = conn->getLoop();
+	loop->runInLoop(
+	    [conn = std::move(conn), wireFrame = std::move(wireFrame)]
+	    { conn->send(wireFrame); });
 }
 
 RpcProvider::~RpcProvider()
 {
-	std::print("~RpcProvider():ip:port:({})\n", this->m_muduo_server->ipPort());
+	std::print("~RpcProvider():ip:port:({})\n", this->m_muduo_server->getIpPort());
 	m_eventLoop.quit();
 }
 

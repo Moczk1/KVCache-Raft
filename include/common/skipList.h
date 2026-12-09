@@ -264,9 +264,9 @@ template <typename K, typename V> void SkipList<K, V>::display_list()
 // Dump data in memory to file
 template <typename K, typename V> std::string SkipList<K, V>::dump_file()
 {
-	std::cout << "dump_file-----------------" << std::endl;
-	//
-	//
+	// 备份文件的终端输出
+	// std::cout << "dump_file-----------------" << std::endl;
+
 	// _file_writer.open(STORE_FILE);
 	Node<K, V> *node = this->_header->forward[0];
 	SkipListDump<K, V> dumper;
@@ -274,7 +274,7 @@ template <typename K, typename V> std::string SkipList<K, V>::dump_file()
 	{
 		dumper.insert(*node);
 		// _file_writer << node->get_key() << ":" << node->get_value() << "\n";
-		std::cout << node->get_key() << ":" << node->get_value() << ";\n";
+		// std::cout << node->get_key() << ":" << node->get_value() << ";\n";
 		node = node->forward[0];
 	}
 	std::stringstream ss;
@@ -437,7 +437,7 @@ level 0         1    4   9 10         30   40    50+-->60      70       100
 template <typename K, typename V>
 bool SkipList<K, V>::search_element(K key, V &value)
 {
-	std::cout << "search_element-----------------" << std::endl;
+	// std::cout << "search_element-----------------" << std::endl;
 	Node<K, V> *current = _header;
 
 	// start from highest level of skip list
@@ -456,12 +456,12 @@ bool SkipList<K, V>::search_element(K key, V &value)
 	if (current and current->get_key() == key)
 	{
 		value = current->get_value();
-		std::cout << "Found key: " << key << ", value: " << current->get_value()
-		          << std::endl;
+		// std::cout << "Found key: " << key << ", value: " << current->get_value()
+		//           << std::endl;
 		return true;
 	}
 
-	std::cout << "Not Found Key:" << key << std::endl;
+	// std::cout << "Not Found Key:" << key << std::endl;
 	return false;
 }
 

@@ -10,7 +10,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 set(EXECUTABLE_OUTPUT_PATH ${PROJECT_SOURCE_DIR}/bin)
 
-find_package(Protobuf REQUIRED)
+find_package(Protobuf REQUIRED CONFIG)
 find_package(Boost REQUIRED COMPONENTS serialization program_options context)
 
 include_directories(
@@ -18,7 +18,10 @@ include_directories(
     ${PROJECT_SOURCE_DIR}/proto
     ${PROJECT_SOURCE_DIR}/submodule/coroutine/include
     ${PROJECT_SOURCE_DIR}/submodule/threadpool
+    ${PROJECT_SOURCE_DIR}/submodule/net/include
 )
+link_directories(${PROJECT_SOURCE_DIR}/submodule/net/lib)
+
 # 公共源文件
 file(GLOB_RECURSE KVRAFT_SRC
     ${PROJECT_SOURCE_DIR}/src/*.cc
@@ -46,11 +49,10 @@ target_link_libraries(kvraft_lib
     Boost::serialization
     Boost::program_options
 	Boost::context
-	muduo_net
-    muduo_base
 	mcoroutine
     mthreadpool
     pthread
+    muduo_core
 )
 
 # example/server.cc -> server

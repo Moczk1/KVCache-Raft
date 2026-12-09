@@ -1,14 +1,15 @@
 #pragma once
+#include "Buffer.h"
+#include "Callbacks.h"
+#include "EventLoop.h"
+#include "TcpServer.h"
+#include "Timestamp.h"
 #include "ioscheduler.h"
+
 #include <google/protobuf/descriptor.h>
 #include <google/protobuf/message.h>
 #include <google/protobuf/service.h>
 #include <memory>
-#include <muduo/base/Timestamp.h>
-#include <muduo/net/Buffer.h>
-#include <muduo/net/Callbacks.h>
-#include <muduo/net/EventLoop.h>
-#include <muduo/net/TcpServer.h>
 #include <string>
 #include <unordered_map>
 
@@ -48,8 +49,8 @@ class RpcProvider
 
   private:
 	// 事件循环
-	muduo::net::EventLoop m_eventLoop;
-	std::shared_ptr<muduo::net::TcpServer> m_muduo_server;
+	EventLoop m_eventLoop;
+	std::shared_ptr<TcpServer> m_muduo_server;
 
 	std::unique_ptr<moczkrin::IOManager> m_iomanager;
 
@@ -65,14 +66,13 @@ class RpcProvider
 	std::unordered_map<std::string, ServiceInfo> m_serviceMap;
 
 	// 新的 socket 连接回调
-	void OnConnection(const muduo::net::TcpConnectionPtr &);
+	void OnConnection(const TcpConnectionPtr &);
 
 	// 已建立连接的用户读写事件回调
-	void OnMessage(const muduo::net::TcpConnectionPtr &, muduo::net::Buffer *, muduo::Timestamp);
+	void OnMessage(const TcpConnectionPtr &, Buffer *, Timestamp);
 
 	// Closure 的回调操作，用于序列化 rpc 的响应和网络发送。
-	void SendRpcResponse(
-	    muduo::net::TcpConnectionPtr , const std::shared_ptr<RpcCallContext> ctx);
+	void SendRpcResponse(TcpConnectionPtr, const std::shared_ptr<RpcCallContext> ctx);
 
 
 

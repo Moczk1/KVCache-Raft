@@ -52,8 +52,8 @@ void Mrpcchannel::CallMethodImplFrame(const MethodDescriptor *method, RpcControl
 	}
 	// 获取服务器和方法名
 	const google::protobuf::ServiceDescriptor *sd = method->service();
-	std::string service_name = sd->name();
-	std::string method_name = method->name();
+	std::string_view service_name = sd->name();
+	std::string_view method_name = method->name();
 
 
 	// 获取参数长度
@@ -266,8 +266,8 @@ void Mrpcchannel::CallMethodImpl1(const MethodDescriptor *method, RpcController 
 	}
 	// 获取服务器和方法名
 	const google::protobuf::ServiceDescriptor *sd = method->service();
-	std::string service_name = sd->name();
-	std::string method_name = method->name();
+	std::string_view service_name = sd->name();
+	std::string_view method_name = method->name();
 
 	// 获取参数长度
 	uint32_t args_size{};

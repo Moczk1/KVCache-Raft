@@ -262,19 +262,18 @@ void KvServer::PutAppend(
 	m_raftNode->Start(op, raftIndex, _, isLeader);
 	auto end = std::chrono::steady_clock::now();
 
-	std::print("kvserver send putappend spend time:{}\n", end - start);
+	// std::print("kvserver send putappend spend time:{}\n", end - start);
 
 	if (!isLeader)
 	{
 		if (DEBUG)
 		{
-			// std::string info = std::format("[func -KvServer::PutAppend -kvserver{}]From Client {}
-			// "
-			//                                "(Request {} To Server {} key {}, raftIndex {}, but "
-			//                                "not leader",
-			//     m_id, args->clientid(), args->requestid(), m_id, op.Key, raftIndex);
+			std::string info = std::format("[func -KvServer::PutAppend -kvserver{}]From Client {}"
+			                               "(Request {} To Server {} key {}, raftIndex {}, but "
+			                               "not leader",
+			    m_id, args->clientid(), args->requestid(), m_id, op.Key, raftIndex);
 
-			// std::print("{}{}\n", GetTime(), info);
+			std::print("{}{}\n", GetTime(), info);
 		}
 
 		reply->set_err(ErrWrongLeader);
@@ -323,11 +322,11 @@ void KvServer::PutAppend(
 		}
 		else
 		{
-			std::print(
-			    "[kvserver][not-leader-return] server={} clientId={} requestId={} op={} key={} "
-			    "err={} raftIndex={}\n",
-			    m_id, args->clientid(), args->requestid(), args->op(), args->key(), reply->err(),
-			    raftIndex);
+			// std::print(
+			//     "[kvserver][not-leader-return] server={} clientId={} requestId={} op={} key={} "
+			//     "err={} raftIndex={}\n",
+			//     m_id, args->clientid(), args->requestid(), args->op(), args->key(), reply->err(),
+			//     raftIndex);
 			reply->set_err(ErrWrongLeader); // 这里返回这个的目的让clerk重新尝试
 		}
 	}
@@ -342,7 +341,7 @@ void KvServer::PutAppend(
 			    "<-- Index:{} , "
 			    "ClientId {}, RequestId {}, Opreation {}, Key :{}, Value :{}",
 			    m_id, m_id, raftIndex, op.ClientId, op.RequestId, op.Operation, op.Key, op.Value);
-			std::print("{}{}\n", GetTime(), info);
+			// std::print("{}{}\n", GetTime(), info);
 		}
 
 		if (raftCommitOp.ClientId == op.ClientId && op.RequestId == raftCommitOp.RequestId)
@@ -351,11 +350,11 @@ void KvServer::PutAppend(
 		}
 		else
 		{
-			std::print(
-			    "[kvserver][not-leader-return] server={} clientId={} requestId={} op={} key={} "
-			    "err={} raftIndex={}\n",
-			    m_id, args->clientid(), args->requestid(), args->op(), args->key(), reply->err(),
-			    raftIndex);
+			// std::print(
+			//     "[kvserver][not-leader-return] server={} clientId={} requestId={} op={} key={} "
+			//     "err={} raftIndex={}\n",
+			//     m_id, args->clientid(), args->requestid(), args->op(), args->key(), reply->err(),
+			//     raftIndex);
 
 			reply->set_err(ErrWrongLeader);
 		}
@@ -368,16 +367,16 @@ void KvServer::PutAppend(
 
 	auto tmp = waitApplyCh[raftIndex];
 
-	std::print("waitchannel pick elem spend time:{}\n", start - end);
+	// std::print("waitchannel pick elem spend time:{}\n", start - end);
 
 	waitApplyCh.erase(raftIndex);
 	delete tmp;
 	lock.unlock();
-	std::print(
-	    "[kvserver][PutAppend-return] server={} clientId={} requestId={} op={} key={} value={} "
-	    "err={} raftIndex={}\n",
-	    m_id, args->clientid(), args->requestid(), args->op(), args->key(), args->value(),
-	    reply->err(), raftIndex);
+	// std::print(
+	//     "[kvserver][PutAppend-return] server={} clientId={} requestId={} op={} key={} value={} "
+	//     "err={} raftIndex={}\n",
+	//     m_id, args->clientid(), args->requestid(), args->op(), args->key(), args->value(),
+	//     reply->err(), raftIndex);
 }
 
 void KvServer::ReadRaftApplyCommandLoop()
@@ -385,7 +384,7 @@ void KvServer::ReadRaftApplyCommandLoop()
 	while (true)
 	{
 		auto message = applyChan->Pop();
-		std::print("{}::{}-kvserver{}收到了下raft的消息\n", GetTime(), __FUNCTION__, m_id);
+		// std::print("{}::{}-kvserver{}收到了下raft的消息\n", GetTime(), __FUNCTION__, m_id);
 		if (message.CommandValid)
 		{
 			GetCommandFromRaft(message);
@@ -539,7 +538,7 @@ KvServer::KvServer(
 		short otherNodePort = ipPort[i].second;
 
 		servers.push_back(std::make_shared<RaftRpcUtil>(otherNodeIp, otherNodePort));
-		std::print("node:{} 连接 node {} success!\n", m_id, i);
+		std::print("node:{} 连接 node {} success**************success******************!\n", m_id, i);
 	}
 	sleep(ipPort.size() - m_id);
 	m_raftNode->init(servers, m_id, persister, applyChan);
