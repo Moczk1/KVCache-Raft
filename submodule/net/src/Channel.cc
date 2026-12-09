@@ -3,6 +3,7 @@
 #include "Channel.h"
 #include "EventLoop.h"
 #include "Logger.h"
+#include "Constant.h"
 
 const int Channel::kNoneEvent = 0; //空事件
 const int Channel::kReadEvent = EPOLLIN | EPOLLPRI; //读事件
@@ -70,7 +71,8 @@ void Channel::handleEvent(Timestamp receiveTime)
 
 void Channel::handleEventWithGuard(Timestamp receiveTime)
 {
-    LOG_INFO("channel handleEvent revents:%d\n", revents_);
+    if(LOG_OUT_OPTION)  
+        LOG_INFO("channel handleEvent revents:%d\n", revents_);
     // 关闭
     if ((revents_ & EPOLLHUP) && !(revents_ & EPOLLIN)) // 当TcpConnection对应Channel 通过shutdown 关闭写端 epoll触发EPOLLHUP
     {

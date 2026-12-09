@@ -41,6 +41,8 @@ public:
     void setConnectionCallback(const ConnectionCallback &cb) { connectionCallback_ = cb; }
     void setMessageCallback(const MessageCallback &cb) { messageCallback_ = cb; }
     void setWriteCompleteCallback(const WriteCompleteCallback &cb) { writeCompleteCallback_ = cb; }
+    
+    std::string getIpPort() const { return this->ipPort_; } 
 
     // 设置底层subloop的个数
     void setThreadNum(int numThreads);

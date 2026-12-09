@@ -8,6 +8,7 @@
 #include "Logger.h"
 #include "Channel.h"
 #include "Poller.h"
+#include "Constant.h"
 
 // 防止一个线程创建多个EventLoop
 __thread EventLoop *t_loopInThisThread = nullptr;
@@ -50,10 +51,12 @@ EventLoop::EventLoop()
     , wakeupFd_(createEventfd())
     , wakeupChannel_(new Channel(this, wakeupFd_))
 {
-    LOG_DEBUG("EventLoop created %p in thread %d\n", this, threadId_);
+    if(LOG_OUT_OPTION)
+        LOG_DEBUG("EventLoop created %p in thread %d\n", this, threadId_);
     if (t_loopInThisThread)
     {
-        LOG_FATAL("Another EventLoop %p exists in this thread %d\n", t_loopInThisThread, threadId_);
+        if(LOG_OUT_OPTION)
+            LOG_FATAL("Another EventLoop %p exists in this thread %d\n", t_loopInThisThread, threadId_);
     }
     else
     {
@@ -79,7 +82,8 @@ void EventLoop::loop()
     looping_ = true;
     quit_ = false;
 
-    LOG_INFO("EventLoop %p start looping\n", this);
+    if(LOG_OUT_OPTION)
+        LOG_INFO("EventLoop %p start looping\n", this);
 
     while (!quit_)
     {
@@ -98,7 +102,8 @@ void EventLoop::loop()
          **/
         doPendingFunctors();
     }
-    LOG_INFO("EventLoop %p stop looping.\n", this);
+    if(LOG_OUT_OPTION)
+        LOG_INFO("EventLoop %p stop looping.\n", this);
     looping_ = false;
 }
 
@@ -160,7 +165,8 @@ void EventLoop::handleRead()
     ssize_t n = read(wakeupFd_, &one, sizeof(one));
     if (n != sizeof(one))
     {
-        LOG_ERROR("EventLoop::handleRead() reads %lu bytes instead of 8\n", n);
+        if(LOG_OUT_OPTION)
+            LOG_ERROR("EventLoop::handleRead() reads %lu bytes instead of 8\n", n);
     }
 }
 
@@ -171,7 +177,8 @@ void EventLoop::wakeup()
     ssize_t n = write(wakeupFd_, &one, sizeof(one));
     if (n != sizeof(one))
     {
-        LOG_ERROR("EventLoop::wakeup() writes %lu bytes instead of 8\n", n);
+        if(LOG_OUT_OPTION)
+            LOG_ERROR("EventLoop::wakeup() writes %lu bytes instead of 8\n", n);
     }
 }
 

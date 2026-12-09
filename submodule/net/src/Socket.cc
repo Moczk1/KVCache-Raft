@@ -7,6 +7,7 @@
 
 #include "Socket.h"
 #include "Logger.h"
+#include "Constant.h"
 #include "InetAddress.h"
 
 Socket::~Socket()
@@ -18,7 +19,8 @@ void Socket::bindAddress(const InetAddress &localaddr)
 {
     if (0 != ::bind(sockfd_, (sockaddr *)localaddr.getSockAddr(), sizeof(sockaddr_in)))
     {
-        LOG_FATAL("bind sockfd:%d fail\n", sockfd_);
+        if(LOG_OUT_OPTION)
+            LOG_FATAL("bind sockfd:%d fail\n", sockfd_);
     }
 }
 
@@ -26,7 +28,8 @@ void Socket::listen()
 {
     if (0 != ::listen(sockfd_, 1024))
     {
-        LOG_FATAL("listen sockfd:%d fail\n", sockfd_);
+        if(LOG_OUT_OPTION)
+            LOG_FATAL("listen sockfd:%d fail\n", sockfd_);
     }
 }
 
@@ -54,7 +57,8 @@ void Socket::shutdownWrite()
 {
     if (::shutdown(sockfd_, SHUT_WR) < 0)
     {
-        LOG_ERROR("shutdownWrite error");
+        if(LOG_OUT_OPTION)
+            LOG_ERROR("shutdownWrite error");
     }
 }
 
