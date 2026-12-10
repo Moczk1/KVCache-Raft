@@ -6,7 +6,22 @@
             "defines": [],
             "compilerPath": "/usr/bin/g++",
             "cStandard": "c23",
-            "cppStandard": "c++23"
+            "cppStandard": "c++23",
+            "includePath": [
+                "${workspaceFolder}/include",
+                "${workspaceFolder}/proto",
+                "${workspaceFolder}/submodule/coroutine/include",
+                "${workspaceFolder}/submodule/threadpool",
+                "${workspaceFolder}/submodule/net/include",
+                "${workspaceFolder}/submodule/net",
+                "${workspaceFolder}"
+            ],
+            "browse": {
+                "path": [
+                    "${workspaceFolder}"
+                ],
+                "limitSymbolsToIncludedHeaders": false
+            }
         }
     ],
     "version": 4

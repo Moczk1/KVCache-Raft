@@ -3,6 +3,7 @@
 #include "common/ApplyMsg.h"
 #include "common/LockQueue.h"
 #include "common/Option.h"
+// #include "common/SkipList.hpp"
 #include "common/skipList.h"
 #include "common/util.h"
 #include "kvServerRPC.pb.h"
@@ -37,6 +38,7 @@ class KvServer : public raftKVRpcProctoc::kvServerRpc
 
 	std::string m_serializedKVDate;
 
+	// ConcurrentSkipList<std::string, std::string> m_skipList;
 	SkipList<std::string, std::string> m_skipList;
 
 	std::unordered_map<std::string, std::string> m_kvDB;

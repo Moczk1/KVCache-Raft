@@ -148,3 +148,52 @@ Average latency      : 3.0144 ms/op
 Longest thread time  : 30142 ms
 ====================================
 ```
+
+
+| time | work | problem| 
+| --- | --- | --- | 
+| 12.10 | 性能优化 | 使用 CAS 的跳表 实现多线程下的并发能力 |
+
+```text
+CAS 下的跳表性能
+========== Raft Benchmark ==========
+Threads              : 10
+Requests/thread      : 100
+Planned Put+Get pairs: 1000
+Successful pairs     : 1000
+Failed ops           : 0
+Total RPCs (planned) : 2000
+Elapsed              : 10.830 s
+Throughput (pairs/s): 92.34
+Throughput (RPC/s)  : 184.67
+Avg latency (ms/pair): 10.8299
+Longest thread time  : 10829 ms
+====================================
+Throughput (pairs/s) : 92.34
+Throughput (QPS, attempted) : 184.67
+Throughput (QPS, successful): 184.67
+Avg latency (ms/pair): 10.8299
+Avg latency (ms/RPC) : 5.4149
+====================================
+
+普通 SkipList 下的跳表性能
+========== Raft Benchmark ==========
+Threads              : 10
+Requests/thread      : 100
+Planned Put+Get pairs: 1000
+Successful pairs     : 1000
+Failed ops           : 0
+Total RPCs (planned) : 2000
+Elapsed              : 14.622 s
+Throughput (pairs/s): 68.39
+Throughput (RPC/s)  : 136.78
+Avg latency (ms/pair): 14.6220
+Longest thread time  : 14621 ms
+====================================
+Throughput (pairs/s) : 68.39
+Throughput (QPS, attempted) : 136.78
+Throughput (QPS, successful): 136.78
+Avg latency (ms/pair): 14.6220
+Avg latency (ms/RPC) : 7.3110
+====================================
+```

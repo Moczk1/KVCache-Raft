@@ -91,7 +91,7 @@ int main()
 {
 	::signal(SIGPIPE, SIG_IGN);
 
-	constexpr int threadNum = 100;
+	constexpr int threadNum = 10;
 	constexpr int countPerThread = 100;
 
 	std::vector<std::jthread> threads;
